@@ -177,6 +177,29 @@
   .guest-btn .st{display:block;font-size:15px;color:var(--muted);margin-top:3px;font-weight:700}
   .guest-btn.present{background:var(--green-bg);border-color:var(--green)}
   .guest-btn.present .st{color:var(--green)}
+
+  /* ---------- grade de presença (acompanhamento do evento) ---------- */
+  .grade-head{margin:2px 0 14px}
+  .grade-count{font-size:clamp(52px,13vw,84px);font-weight:900;line-height:1;color:var(--green)}
+  .grade-count .grade-total{color:var(--muted);font-size:.55em;font-weight:800}
+  .grade-sub{font-size:clamp(19px,4.6vw,24px);font-weight:800;margin:6px 0 10px}
+  .grade-bar{height:16px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .grade-bar i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .35s}
+  .grade-sync{color:var(--muted);font-weight:700;font-size:16px;margin:8px 0 0}
+  .searchbar.grade-search input{font-size:21px;min-height:60px}
+  .searchbar.grade-search .btn{min-height:60px;font-size:22px;padding:12px 26px}
+  .searchbar.grade-search .btn.grade-ok{background:var(--green);border-color:var(--green);color:#fff}
+  #listaFilters button{font-size:18px;padding:11px 20px;min-height:52px}
+  #listaFilters button[aria-pressed="true"]{background:var(--deep2);border-color:var(--deep2);color:#f7ecd2}
+  .lista-grid{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:760px){.lista-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1020px){.lista-grid{grid-template-columns:repeat(4,1fr)}}
+  #listaGrid .guest-btn{min-height:104px;border-radius:16px;padding:16px;scroll-margin-top:150px}
+  #listaGrid .guest-btn .name{font-size:clamp(19px,4.8vw,23px)}
+  #listaGrid .guest-btn .st{font-size:16px;margin-top:8px;text-transform:uppercase;letter-spacing:.02em}
+  #listaGrid .guest-btn.present{background:var(--green);border-color:var(--green);color:#fff}
+  #listaGrid .guest-btn.present .st{color:#fff}
+  #listaGrid .guest-btn.hit{outline:4px solid var(--gold-bright);outline-offset:2px}
   .extra-tag{
     display:inline-block;background:var(--gold-bright);color:#221d12;border-radius:999px;
     font-size:13px;font-weight:900;padding:2px 9px;margin-left:8px;vertical-align:2px;
@@ -398,17 +421,25 @@
 
     <!-- LISTA -->
     <section id="sec-lista" class="hidden">
-      <p class="summary" id="listaSummary"></p>
-      <div class="searchbar">
-        <input id="listaSearch" type="search" placeholder="Buscar nome na lista…"
-               aria-label="Buscar na lista de presença" autocomplete="off" />
-        <button class="btn primary" id="listaSearchBtn" type="button">OK</button>
+      <!-- Grade de presença: acompanhamento durante o evento -->
+      <div class="grade-head" id="gradeHead">
+        <div class="grade-count"><span id="gradePresent">0</span><span class="grade-total"> / <span id="gradeTotal">0</span></span></div>
+        <p class="grade-sub" id="gradeSub">presentes</p>
+        <div class="grade-bar" aria-hidden="true"><i id="gradeBarFill"></i></div>
+        <p class="grade-sync">Sincronizado — todos os aparelhos da sala veem e marcam a mesma grade.</p>
+      </div>
+      <p class="summary hidden" id="listaSummary"></p>
+      <div class="searchbar grade-search">
+        <input id="listaSearch" type="search" placeholder="Buscar nome do convidado"
+               aria-label="Buscar na grade de presença" autocomplete="off" />
+        <button class="btn grade-ok" id="listaSearchBtn" type="button">OK</button>
         <button class="btn" id="listaClear" type="button">Limpar</button>
       </div>
       <div class="filters" id="listaFilters">
-        <button type="button" data-f="todos" aria-pressed="true">Todos</button>
-        <button type="button" data-f="presentes" aria-pressed="false">Presentes</button>
-        <button type="button" data-f="faltando" aria-pressed="false">Faltando</button>
+        <button type="button" data-f="todos" aria-pressed="true">Todos (<span data-count="todos">0</span>)</button>
+        <button type="button" data-f="presentes" aria-pressed="false">Presentes (<span data-count="presentes">0</span>)</button>
+        <button type="button" data-f="faltando" aria-pressed="false">Faltam (<span data-count="faltando">0</span>)</button>
+        <button type="button" id="btnListagem">Listagem</button>
       </div>
       <div class="lista-grid" id="listaGrid"></div>
       <div class="addbox">
@@ -1141,22 +1172,54 @@ Carlos Prado; Maria Prado; Pedro Prado</pre>
       card.addEventListener("click", function(){ openSheet(card.dataset.table); });
     });
   }
+  function listaSorted(){
+    return state.list.slice().sort(function(a, b){
+      return norm(a.name).localeCompare(norm(b.name), "pt-BR");
+    });
+  }
   function renderLista(){
     var lc = listaCounts();
+    var faltam = lc.total - lc.present;
+    var pct = lc.total ? Math.round(lc.present * 100 / lc.total) : 0;
     $("listaSummary").innerHTML = "Lista de Presença — " + lc.present + " de " + lc.total +
-      ' presentes <span class="muted">· faltam ' + (lc.total - lc.present) + "</span>";
-    var q = norm(listaQuery), html = "";
-    state.list.forEach(function(g){
+      ' presentes <span class="muted">· faltam ' + faltam + "</span>";
+    $("gradePresent").textContent = lc.present;
+    $("gradeTotal").textContent = lc.total;
+    $("gradeSub").textContent = "presentes · faltam " + faltam + " · " + pct + "%";
+    $("gradeBarFill").style.width = pct + "%";
+    document.querySelectorAll("#listaFilters [data-count]").forEach(function(el){
+      el.textContent = el.dataset.count === "todos" ? lc.total
+        : el.dataset.count === "presentes" ? lc.present : faltam;
+    });
+    var q = norm(listaQuery), html = "", hitDone = false;
+    listaSorted().forEach(function(g){
       if (listaFilter === "presentes" && !g.present) return;
       if (listaFilter === "faltando" && g.present) return;
-      if (q && norm(g.name).indexOf(q) === -1) return;
-      html += guestBtnHtml(g, 'data-list-guest="' + esc(g.id) + '"');
+      var match = !q || norm(g.name).indexOf(q) !== -1;
+      var hit = !!(q && match && !hitDone);
+      if (hit) hitDone = true;
+      var status = g.present
+        ? "✓ PRESENTE" + (g.time ? " · " + g.time : "")
+        : "Toque p/ baixa";
+      html += '<button type="button" class="guest-btn' + (g.present ? " present" : "") +
+        (hit ? " hit" : "") + '" data-list-guest="' + esc(g.id) + '">' +
+        '<span class="name">' + esc(g.name) +
+        (g.extra ? '<span class="extra-tag">acrescentado</span>' : "") + "</span>" +
+        '<span class="st">' + esc(status) + "</span></button>";
     });
     $("listaGrid").innerHTML = html ||
-      '<p class="empty">Nenhum nome encontrado. Limpe a busca para ver a lista toda.</p>';
+      '<p class="empty">Nenhum nome encontrado. Limpe a busca para ver a grade toda.</p>';
     document.querySelectorAll("[data-list-guest]").forEach(function(btn){
       btn.addEventListener("click", function(){ toggleListGuest(btn.dataset.listGuest); });
     });
+  }
+  function listaSearchHit(){
+    var q = norm(listaQuery);
+    if (!q) return null;
+    var sorted = listaSorted();
+    for (var i = 0; i < sorted.length; i++)
+      if (norm(sorted[i].name).indexOf(q) !== -1) return sorted[i];
+    return null;
   }
   function renderSheet(){
     if (!openTableId) return;
@@ -1762,7 +1825,44 @@ Carlos Prado; Maria Prado; Pedro Prado</pre>
     $(clearId).addEventListener("click", function(){ $(inputId).value = ""; apply(""); });
   }
   bindSearch("mapaSearch", "mapaSearchBtn", "mapaClear", function(q){ mapaQuery = q; renderMapa(); });
-  bindSearch("listaSearch", "listaSearchBtn", "listaClear", function(q){ listaQuery = q; renderLista(); });
+  /* Grade: digitar destaca e rola até o nome; OK dá a baixa do encontrado. */
+  $("listaSearch").addEventListener("input", function(){
+    listaQuery = $("listaSearch").value.trim();
+    if (listaQuery && listaFilter !== "todos"){
+      listaFilter = "todos";
+      document.querySelectorAll("#listaFilters button[data-f]").forEach(function(b){
+        b.setAttribute("aria-pressed", b.dataset.f === "todos" ? "true" : "false");
+      });
+    }
+    renderLista();
+    var hit = document.querySelector("#listaGrid .guest-btn.hit");
+    if (hit) hit.scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+  function listaOk(){
+    listaQuery = $("listaSearch").value.trim();
+    if (!listaQuery){ toast("Digite o nome do convidado e toque OK."); return; }
+    var g = listaSearchHit();
+    if (!g){ toast("Nenhum nome encontrado para \u201c" + listaQuery + "\u201d."); renderLista(); return; }
+    if (g.present){
+      toast(g.name + " já está presente ✓" + (g.time ? " (baixa às " + g.time + ")" : ""));
+      renderLista();
+      var hit = document.querySelector("#listaGrid .guest-btn.hit");
+      if (hit) hit.scrollIntoView({ behavior:"smooth", block:"center" });
+      return;
+    }
+    toggleListGuest(g.id);
+    $("listaSearch").value = "";
+    listaQuery = "";
+    renderLista();
+  }
+  $("listaSearchBtn").addEventListener("click", listaOk);
+  $("listaSearch").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); listaOk(); }
+  });
+  $("listaClear").addEventListener("click", function(){
+    $("listaSearch").value = ""; listaQuery = ""; renderLista();
+  });
+  $("btnListagem").addEventListener("click", function(){ $("btnReportTop").click(); });
   function bindFilters(id, apply){
     document.querySelectorAll("#" + id + " button").forEach(function(b){
       b.addEventListener("click", function(){
