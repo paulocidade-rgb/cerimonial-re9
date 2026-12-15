@@ -430,19 +430,22 @@
         <summary>Importar mapa de mesas (colar texto)</summary>
         <div class="body">
           <p>Cole o mapa do cerimonial neste formato. Substitui as mesas atuais em todos os aparelhos da sala.
-            <b>Quem tem quantidade ao lado do nome é formando</b> — escreva a quantidade entre parênteses.</p>
-          <pre>Mesa 2 — Marina Alves (25)
-Carlos Alves; Maria Alves; Pedro Alves
+            <b>Quem tem quantidade ao lado do nome é formando</b> — escreva a quantidade entre parênteses.
+            <b>Só com a quantidade, sem nomes de convidados, o sistema cria os quadradinhos por
+            quantidade sozinho</b> (Convidado Marina 1, 2, 3…). Formando dividido entre mesas:
+            escreva a quantidade de cada mesa com <b>“nesta mesa”</b>, como no exemplo — quantidade
+            repetida sem isso é lida como total dividido e os quadradinhos não são criados até
+            informar quanto vai em cada mesa.</p>
+          <pre>Mesa 2 — Marina Alves (9 nesta mesa)
 
-Mesa 4 — Marina Alves
-Fernanda Alves; Jorge Alves; Sônia Alves
+Mesa 4 — Marina Alves (8 nesta mesa)
 
-Mesa 6 — Marina Alves
-Tiago Alves; Paula Alves; André Alves
+Mesa 6 — Marina Alves (8 nesta mesa)
 
 Mesa 5 — Caio Almeida (10) + Beatriz Almeida (8)
-Caio Almeida: Marcos Almeida; Sônia Almeida
-Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
+
+Mesa 7 — Laura Prado (12)
+Carlos Prado; Maria Prado; Pedro Prado</pre>
           <p><b>Formando em mais de uma mesa é marcado uma vez só:</b> a baixa fica na
             <b>primeira mesa</b> dessa pessoa (no exemplo, a Marina dá baixa na Mesa 2) e nas outras mesas
             ela aparece identificada com <b>“baixa na Mesa 2”</b>, sem marcar de novo e sem contar
@@ -1356,16 +1359,21 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
      "★ Caio" também marcam formando. A quantidade ao lado do nome é o
      sinal de quem é formando no mapa. */
   function parsePersonSegment(seg){
-    var s = String(seg || "").trim(), lugares = null, formando = false, m;
+    var s = String(seg || "").trim(), lugares = null, lugaresScope = null,
+        formando = false, m;
     if (/^[★*]\s*/.test(s)){ formando = true; s = s.replace(/^[★*]\s*/, ""); }
     for (var i = 0; i < 3; i++){
-      m = s.match(/\((\d+)\s*(?:lugares?|pessoas?)?\)\s*$/i);
-      if (m){ lugares = parseInt(m[1], 10); formando = true; s = s.slice(0, m.index).trim(); continue; }
+      m = s.match(/\((\d+)\s*(?:lugares?|pessoas?|convidados?)?\s*(nesta mesa|no total)?\)\s*$/i);
+      if (m){
+        lugares = parseInt(m[1], 10); formando = true;
+        lugaresScope = m[2] ? (norm(m[2]) === "nesta mesa" ? "mesa" : "total") : null;
+        s = s.slice(0, m.index).trim(); continue;
+      }
       m = s.match(/\((?:formando|formanda)\)\s*$/i);
       if (m){ formando = true; s = s.slice(0, m.index).trim(); continue; }
       break;
     }
-    return { name:s, lugares:lugares, formando:formando };
+    return { name:s, lugares:lugares, lugaresScope:lugaresScope, formando:formando };
   }
   function makeImportedTable(mesa, formandoPart){
     var infos = String(formandoPart || "").split(/\s+\+\s+|\s*;\s*/)
@@ -1426,6 +1434,41 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
       }
       splitNames(line).forEach(addGuestName);
     });
+    /* Texto curto só com quantidades (sem nomes de convidados): cria os
+       quadradinhos por quantidade, "Convidado Nome 1, 2, 3…", como a
+       recepção usa quando a planta só traz números. Formando numa mesa só
+       com "(N)" expande direto. Formando dividido entre mesas só expande
+       com "(N nesta mesa)" em cada mesa — "(25)" repetido nas mesas ou só
+       na primeira é o total dividido (caso Mayara 25 nas mesas 02/04/06) e
+       não diz quanto vai em cada uma, então não inventa a divisão: o
+       analyzeMapa avisa para informar a quantidade de cada mesa. */
+    var occByName = {};
+    tables.forEach(function(t){
+      (t.formandoInfo || []).forEach(function(fi){
+        var k = norm(fi.name);
+        occByName[k] = occByName[k] || [];
+        occByName[k].push(fi);
+      });
+    });
+    tables.forEach(function(t){
+      if (t.guests.length) return;
+      (t.formandoInfo || []).forEach(function(fi){
+        if (!fi.lugares) return;
+        var occ = occByName[norm(fi.name)] || [];
+        var expand = occ.length <= 1 || fi.lugaresScope === "mesa";
+        if (!expand) return;
+        var first = fi.name.split(/\s+/)[0];
+        var clash = (t.formandoInfo || []).some(function(o){
+          return o !== fi && norm(o.name.split(/\s+/)[0]) === norm(first);
+        });
+        var label = clash ? fi.name : first;
+        for (var i = 1; i <= fi.lugares; i++){
+          var g = guest(uid("g"), "Convidado " + label + " " + i);
+          g.owner = fi.name;
+          t.guests.push(g);
+        }
+      });
+    });
     tables.forEach(function(t){
       var missing = [];
       formandoNames(t).forEach(function(name){
@@ -1462,17 +1505,25 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
       occ.forEach(function(o){
         (o.table.formandoInfo || []).forEach(function(fi){
           if (norm(fi.name) === key && fi.lugares)
-            quantities.push({ mesa:o.table.mesa, lugares:fi.lugares });
+            quantities.push({ mesa:o.table.mesa, lugares:fi.lugares,
+              scope:fi.lugaresScope || null });
         });
       });
-      if (quantities.length > 1)
-        notes.push("A quantidade ao lado do nome de " + group.name +
-          " aparece em mais de uma mesa (" + quantities.map(function(q){
+      var perMesa = quantities.length > 0 && quantities.every(function(q){
+        return q.scope === "mesa";
+      });
+      if (occ.length > 1 && quantities.length && !perMesa)
+        notes.push("A quantidade de " + group.name + " (" + quantities.map(function(q){
             return q.lugares + " na Mesa " + q.mesa;
-          }).join(", ") + "). Confira na planta: essa quantidade é o total " +
-          "dessa pessoa dividido entre as mesas, ou é a quantidade de cada mesa?");
-      if (quantities.length){
-        var lugares = quantities[0].lugares, counted = 0, ambiguous = false;
+          }).join(", ") + ") não diz quanto vai em cada mesa, então os " +
+          "quadradinhos por quantidade NÃO foram criados para essa pessoa. " +
+          "Se a quantidade é o total dividido, reescreva cada mesa com a " +
+          "quantidade dela, assim: “" + group.name + " (6 nesta mesa)”, e importe de novo.");
+      if (quantities.length && (occ.length <= 1 || perMesa)){
+        var lugares = perMesa
+          ? quantities.reduce(function(s, q){ return s + q.lugares; }, 0)
+          : quantities[0].lugares;
+        var counted = 0, ambiguous = false;
         occ.forEach(function(o){
           var t = o.table;
           if (formandoNames(t).length <= 1){
@@ -1487,7 +1538,17 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
             counted += owned.length;
           }
         });
-        if (!ambiguous && counted !== lugares)
+        /* Quadradinhos criados pela quantidade são convidados; a baixa do
+           formando conta uma vez além deles. Lista com nomes inclui o
+           formando nos nomes, sem esse acréscimo. */
+        var hasPlaceholders = occ.some(function(o){
+          return o.table.guests.some(function(g){
+            return g.owner && norm(g.owner) === key &&
+              /^convidado .+ \d+$/i.test(g.name);
+          });
+        });
+        var expected = hasPlaceholders ? lugares + 1 : lugares;
+        if (!ambiguous && counted !== expected)
           notes.push(group.name + " tem " + lugares + " lugares anotados, mas " +
             "somei " + counted + " nomes nas mesas dessa pessoa (contando uma vez só). " +
             "Confira se faltam nomes na lista ou se a quantidade é outra coisa.");
@@ -1514,6 +1575,7 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
     tables.forEach(function(t){
       t.guests.forEach(function(g){
         if (isFormandoGuest(t, g)) return;
+        if (/^convidado .+ \d+$/i.test(g.name)) return;
         var k = norm(g.name);
         guestNames[k] = g.name;
         guestMesas[k] = guestMesas[k] || [];
