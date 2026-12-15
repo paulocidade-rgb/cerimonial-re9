@@ -112,6 +112,13 @@
   .invite textarea{min-height:190px}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .row > .grow{flex:1 1 220px}
+  .btn.top-report{background:transparent;color:#f7ecd2;border-color:var(--gold-bright)}
+  .report-panel{
+    background:var(--panel);border:2px solid var(--gold-bright);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);margin-bottom:18px;
+  }
+  .report-panel h2{font-size:25px;margin-bottom:6px}
+  .report-panel textarea{min-height:300px;font-size:16px;line-height:1.5}
   .peer-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .chip{
     background:var(--green-bg);color:var(--ink);border:1px solid var(--line);
@@ -311,6 +318,7 @@
     <div class="topbar-in">
       <div class="brand">Buffet <b>Re9</b> · Cerimonial</div>
       <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">Conectando…</span></span>
+      <button class="btn top-report small" id="btnReportTop" type="button">Relatório</button>
       <button class="btn gold small" id="btnInviteTop" type="button">Convidar equipe</button>
     </div>
   </div>
@@ -346,6 +354,20 @@
       <div class="peer-chips" id="peerChips"></div>
       <p style="color:var(--muted);margin:14px 0 0"><b>Quem tem o código entra e vê as marcações.</b>
         Passe só para a equipe da noite.</p>
+    </section>
+
+    <section class="report-panel hidden" id="reportPanel" aria-label="Relatório da noite">
+      <h2>Relatório da noite</h2>
+      <p style="color:var(--muted);margin:0">Resumo de presentes e faltantes do mapa e da lista,
+        pronto para copiar ou baixar.</p>
+      <label class="flabel" for="reportText">Relatório</label>
+      <textarea id="reportText" readonly placeholder="O relatório aparece aqui…"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn gold" id="btnGenerateReport" type="button">Gerar relatório</button>
+        <button class="btn" id="btnCopyReport" type="button">Copiar relatório</button>
+        <button class="btn" id="btnDownloadReport" type="button">Baixar arquivo</button>
+        <button class="btn" id="btnCloseReport" type="button">Fechar</button>
+      </div>
     </section>
 
     <nav class="tabs" role="tablist" aria-label="Módulos do cerimonial">
@@ -1523,6 +1545,76 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
     });
     return names.map(function(n){ return guest(uid("g"), n); });
   }
+  /* ================= relatório ================= */
+  function reportGuestLine(g, present, time){
+    return "  " + (present ? "✓ " : "— ") + g.name +
+      (g.extra ? " (acrescentado)" : "") +
+      (present && time ? " · chegou às " + time : "");
+  }
+  function buildReport(){
+    var mc = mapaCounts(), lc = listaCounts(), pack = formandoGroups();
+    var d = new Date();
+    var stamp = ("0" + d.getDate()).slice(-2) + "/" +
+      ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear() +
+      " às " + nowTime();
+    var lines = [
+      "Cerimonial Re9 — Relatório da noite",
+      "Planta do dia: " + plantaLabel(),
+      "Sala: " + (roomCode ? formatCode(roomCode) : "—"),
+      "Gerado em: " + stamp,
+      "",
+      "RESUMO",
+      "Mapa de Mesas: " + mc.present + " de " + mc.total + " presentes · " +
+        mc.complete + " de " + state.tables.length + " mesas completas",
+      "Lista de Presença: " + lc.present + " de " + lc.total +
+        " presentes · faltam " + (lc.total - lc.present),
+      "",
+      "MAPA DE MESAS"
+    ];
+    state.tables.forEach(function(t){
+      var countable = countableGuests(t, pack);
+      var p = tablePresentCount(t, pack);
+      lines.push("");
+      lines.push("Mesa " + t.mesa + " — " + t.formando + ": " + p + " de " +
+        countable.length + " presentes" +
+        (countable.length && p === countable.length ? " · mesa completa" : ""));
+      var present = [], missing = [];
+      countable.forEach(function(g){
+        var info = formandoInfo(t, g, pack);
+        var isPresent = effectivePresent(t, g, pack);
+        var line = reportGuestLine(g, isPresent, info ? info.time : g.time) +
+          (info && info.multi && info.primary
+            ? " ★ baixa única — vale para as " + mesasLabel(info.mesas) : "");
+        (isPresent ? present : missing).push(line);
+      });
+      lines.push("Presentes:");
+      lines.push.apply(lines, present.length ? present : ["  (ninguém ainda)"]);
+      lines.push("Faltando:");
+      lines.push.apply(lines, missing.length ? missing : ["  (ninguém — mesa completa)"]);
+      t.guests.forEach(function(g){
+        var info = formandoInfo(t, g, pack);
+        if (info && info.multi && !info.primary)
+          lines.push("  ★ " + g.name + " — baixa na Mesa " + info.primaryMesa +
+            ", contada uma vez só" +
+            (info.present ? " · presente" + (info.time ? " às " + info.time : "") : ""));
+      });
+    });
+    lines.push("", "LISTA DE PRESENÇA", "Presentes:");
+    var listPresent = state.list.filter(function(g){ return g.present; });
+    var listMissing = state.list.filter(function(g){ return !g.present; });
+    lines.push.apply(lines, listPresent.length
+      ? listPresent.map(function(g){ return reportGuestLine(g, true, g.time); })
+      : ["  (ninguém ainda)"]);
+    lines.push("Faltando:");
+    lines.push.apply(lines, listMissing.length
+      ? listMissing.map(function(g){ return reportGuestLine(g, false, ""); })
+      : ["  (ninguém — lista completa)"]);
+    return lines.join("\n");
+  }
+  function generateReport(){
+    $("reportText").value = buildReport();
+  }
+
   /* ================= eventos ================= */
   $("btnCreate").addEventListener("click", function(){
     joinRoom(genCode(), true, $("roleEntry").value);
@@ -1552,6 +1644,35 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
   });
   $("btnCloseInvite").addEventListener("click", function(){
     $("invitePanel").classList.add("hidden");
+  });
+  $("btnReportTop").addEventListener("click", function(){
+    generateReport();
+    $("reportPanel").classList.remove("hidden");
+    $("reportPanel").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+  $("btnGenerateReport").addEventListener("click", function(){
+    generateReport();
+    toast("Relatório atualizado com as marcações de agora.");
+  });
+  $("btnCopyReport").addEventListener("click", function(){
+    if (!$("reportText").value) generateReport();
+    copyFromTextarea("reportText", "Relatório copiado.");
+  });
+  $("btnDownloadReport").addEventListener("click", function(){
+    if (!$("reportText").value) generateReport();
+    var blob = new Blob([$("reportText").value], { type:"text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "relatorio-cerimonial-re9.txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast("Arquivo do relatório baixado.");
+  });
+  $("btnCloseReport").addEventListener("click", function(){
+    $("reportPanel").classList.add("hidden");
   });
   $("btnCopyInvite").addEventListener("click", function(){
     copyFromTextarea("inviteText", "Convite copiado — cole no WhatsApp da equipe.");
