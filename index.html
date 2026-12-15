@@ -216,7 +216,6 @@
     background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;
     font-size:15px;overflow-x:auto;white-space:pre-wrap;
   }
-  #reportText{min-height:220px;font-size:16px}
 
   /* ---------- folha da mesa / confirmação ---------- */
   .overlay{
@@ -444,19 +443,6 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
         </div>
       </details>
 
-      <details class="tool" id="reportTool">
-        <summary>Relatório da noite</summary>
-        <div class="body">
-          <p>Resumo de presentes e faltantes do mapa e da lista, pronto para copiar ou baixar.</p>
-          <button class="btn primary" id="btnGenReport" type="button">Gerar relatório</button>
-          <p style="height:4px"></p>
-          <textarea id="reportText" readonly placeholder="O relatório aparece aqui…"></textarea>
-          <div class="row" style="margin-top:12px">
-            <button class="btn gold" id="btnCopyReport" type="button">Copiar relatório</button>
-            <button class="btn" id="btnDownloadReport" type="button">Baixar arquivo</button>
-          </div>
-        </div>
-      </details>
 
       <details class="tool">
         <summary>Zerar / recomeçar</summary>
@@ -1343,7 +1329,7 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
     toast(done ? okText : "Texto selecionado — segure e toque em Copiar.");
   }
 
-  /* ================= importação / relatório ================= */
+  /* ================= importação ================= */
   /* "Marina Alves (25)" -> formando com 25 lugares; "Caio (formando)" e
      "★ Caio" também marcam formando. A quantidade ao lado do nome é o
      sinal de quem é formando no mapa. */
@@ -1537,59 +1523,6 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
     });
     return names.map(function(n){ return guest(uid("g"), n); });
   }
-  function buildReport(){
-    var d = new Date();
-    var date = ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) +
-      "/" + d.getFullYear() + " às " + nowTime();
-    var mc = mapaCounts(), lc = listaCounts(), lines = [];
-    lines.push("BUFFET Re9 — CERIMONIAL");
-    lines.push(plantaLabel() + " · " + date + " · sala " + formatCode(roomCode));
-    lines.push("");
-    lines.push("MAPA DE MESAS — " + mc.present + " de " + mc.total + " presentes · " +
-      mc.complete + " de " + state.tables.length + " mesas completas");
-    var pack = formandoGroups();
-    state.tables.forEach(function(t){
-      var countable = countableGuests(t, pack);
-      var p = countable.filter(function(g){ return effectivePresent(t, g, pack); });
-      var a = countable.filter(function(g){ return !effectivePresent(t, g, pack); });
-      lines.push("");
-      lines.push("Mesa " + t.mesa + " — " + t.formando + " (" + p.length + "/" + countable.length + ")");
-      function suffix(g){
-        var info = formandoInfo(t, g, pack), s = "";
-        if (info && info.multi && info.primary)
-          s += " [baixa única — " + mesasLabel(info.mesas) + "]";
-        if (g.owner && norm(g.owner) !== norm(g.name))
-          s += " [grupo de " + g.owner + "]";
-        if (g.extra) s += " [acrescentado]";
-        return s;
-      }
-      p.forEach(function(g){
-        var info = formandoInfo(t, g, pack);
-        var time = info ? info.time : g.time;
-        lines.push("  ✓ " + g.name + (time ? " (" + time + ")" : "") + suffix(g));
-      });
-      a.forEach(function(g){ lines.push("  · faltou: " + g.name + suffix(g)); });
-      t.guests.forEach(function(g){
-        var info = formandoInfo(t, g, pack);
-        if (info && info.multi && !info.primary)
-          lines.push("  · " + g.name + " — mesma pessoa das " +
-            mesasLabel(info.mesas) + "; baixa na Mesa " + info.primaryMesa +
-            ", não conta de novo aqui" +
-            (info.present ? " (presente ✓)" : " (ainda não chegou)"));
-      });
-    });
-    lines.push("");
-    lines.push("LISTA DE PRESENÇA — " + lc.present + " de " + lc.total + " presentes");
-    state.list.filter(function(g){ return g.present; }).forEach(function(g){
-      lines.push("  ✓ " + g.name + (g.time ? " (" + g.time + ")" : "") +
-        (g.extra ? " [acrescentado]" : ""));
-    });
-    state.list.filter(function(g){ return !g.present; }).forEach(function(g){
-      lines.push("  · faltou: " + g.name);
-    });
-    return lines.join("\n");
-  }
-
   /* ================= eventos ================= */
   $("btnCreate").addEventListener("click", function(){
     joinRoom(genCode(), true, $("roleEntry").value);
@@ -1714,23 +1647,6 @@ Beatriz Almeida: Paulo Almeida; Rita Almeida</pre>
         renderAll();
         toast("Lista importada: " + list.length + " nomes.");
       });
-  });
-  $("btnGenReport").addEventListener("click", function(){
-    $("reportText").value = buildReport();
-    toast("Relatório gerado.");
-  });
-  $("btnCopyReport").addEventListener("click", function(){
-    if (!$("reportText").value) $("reportText").value = buildReport();
-    copyFromTextarea("reportText", "Relatório copiado.");
-  });
-  $("btnDownloadReport").addEventListener("click", function(){
-    if (!$("reportText").value) $("reportText").value = buildReport();
-    var blob = new Blob([$("reportText").value], { type:"text/plain;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "relatorio-cerimonial-re9.txt";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
   });
   $("btnResetMarks").addEventListener("click", function(){
     confirmAction("Zerar marcações?",
