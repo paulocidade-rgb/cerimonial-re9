@@ -833,7 +833,7 @@
           }).catch(function () { return null; });
       }
 
-      function publish(msg) {
+      function publish(msg, quiet) {
         if (!topic || !roomKey) return;
         msg.from = me;
         msg.mid = uid("m");
@@ -851,22 +851,22 @@
           }
           var chain = Promise.resolve();
           parts.forEach(function (part) {
-            chain = chain.then(function () { return postPart(part, 0, roomTopic); });
+            chain = chain.then(function () { return postPart(part, 0, roomTopic, quiet); });
           });
           return chain;
         }).catch(function () {
-          toast("Não consegui criptografar a marcação — ela ficou só neste aparelho.", true);
+          if (!quiet) toast("Não consegui criptografar a marcação — ela ficou só neste aparelho.", true);
         });
       }
-      function postPart(part, attempt, roomTopic) {
+      function postPart(part, attempt, roomTopic, quiet) {
         return fetch("https://ntfy.sh/" + roomTopic, {
           method: "POST", headers: { "Content-Type": "text/plain" }, body: part
         }).then(function (res) {
           if (!res.ok) throw new Error("http " + res.status);
         }).catch(function () {
           if (attempt < 2) return new Promise(function (r) { setTimeout(r, 1500); })
-            .then(function () { return postPart(part, attempt + 1, roomTopic); });
-          toast("Sem conexão agora — a marcação ficou neste aparelho e tenta de novo ao reconectar.", true);
+            .then(function () { return postPart(part, attempt + 1, roomTopic, quiet); });
+          if (!quiet) toast("Sem conexão agora — a marcação ficou neste aparelho e tenta de novo ao reconectar.", true);
         }).then(function () {
           return new Promise(function (r) { setTimeout(r, 160); });
         });
@@ -880,10 +880,10 @@
         var now = Date.now();
         if (!force && now - lastStateRequest < 12000) return;
         lastStateRequest = now;
-        publish({ type: "request-state" });
+        publish({ type: "request-state" }, true);
       }
       function heartbeat() {
-        publish({ type: "heartbeat", role: role, v: stateVersion, authority: authority });
+        publish({ type: "heartbeat", role: role, v: stateVersion, authority: authority }, true);
       }
 
       function connect() {
@@ -893,7 +893,7 @@
         es.onopen = function () {
           connected = true; connectCount++;
           renderStatus();
-          publish({ type: "hello", role: role, v: stateVersion });
+          publish({ type: "hello", role: role, v: stateVersion }, true);
           heartbeat();
           if (!authority) requestState(true);
           else if (connectCount > 1) requestState(false);
@@ -1029,12 +1029,12 @@
         if (heartbeatTimer) clearInterval(heartbeatTimer);
         heartbeatTimer = setInterval(function () {
           heartbeat();
-          var cutoff = Date.now() - 55000, changed = false;
+          var cutoff = Date.now() - 120000, changed = false;
           Object.keys(peers).forEach(function (id) {
             if (peers[id].last < cutoff) { delete peers[id]; changed = true; }
           });
           if (changed) { renderStatus(); renderPeers(); }
-        }, 20000);
+        }, 45000);
         if (!host) {
           joinTimer = setTimeout(function () {
             if (!synced) {
