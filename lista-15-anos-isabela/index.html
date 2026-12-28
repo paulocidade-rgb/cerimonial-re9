@@ -1,0 +1,1536 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>15 ANOS ISABELA - 28-12-2026 — Lista Compartilhada</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdf7fa;
+        --surface: #ffffff;
+        --ink: #2b1020;
+        --muted: #7a5a6b;
+        --line: #ecd9e3;
+        --plum: #6d1f4b;
+        --plum-deep: #4a1233;
+        --gold: #c99700;
+        --green: #157347;
+        --green-deep: #0e5c38;
+        --green-soft: #e3f4ea;
+        --danger: #b3261e;
+        --header-bg: #fffafd;
+        --shadow: 0 2px 10px rgba(74, 18, 51, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a0e16;
+          --surface: #2a1624;
+          --ink: #fdf2f8;
+          --muted: #c9a3ba;
+          --line: #4a2a3f;
+          --plum: #e58ec0;
+          --plum-deep: #f3b8d8;
+          --gold: #e3b93c;
+          --green: #1e9e5f;
+          --green-deep: #157347;
+          --green-soft: #123626;
+          --danger: #ff8a80;
+          --header-bg: #22101d;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input, textarea { font-family: inherit; }
+      button { cursor: pointer; }
+      .hidden { display: none !important; }
+      .wrap { max-width: 1100px; margin: 0 auto; }
+
+      /* ---------- entrada / sala ---------- */
+      #entry { padding: 28px 14px 48px; }
+      #entry .wrap { max-width: 640px; }
+      #entry h1 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 8vw, 42px);
+        line-height: 1.12;
+        color: var(--plum-deep);
+        text-align: center;
+      }
+      #entry .sub {
+        margin: 0 0 24px;
+        font-size: 20px;
+        line-height: 1.45;
+        font-weight: 600;
+        color: var(--muted);
+        text-align: center;
+      }
+      .entry-card {
+        background: var(--surface);
+        border: 2.5px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 20px 18px;
+        margin-bottom: 16px;
+      }
+      .entry-card h2 { margin: 0 0 8px; font-size: 25px; color: var(--plum-deep); }
+      .entry-card p { margin: 0 0 16px; font-size: 18.5px; line-height: 1.45; font-weight: 600; color: var(--muted); }
+      .entry-card ol { margin: 0 0 16px; padding-left: 24px; font-size: 18.5px; line-height: 1.5; font-weight: 600; color: var(--muted); }
+      .big-btn {
+        width: 100%;
+        min-height: 68px;
+        padding: 12px 16px;
+        font-size: 23px;
+        font-weight: 900;
+        color: #fff;
+        background: var(--green);
+        border: none;
+        border-radius: 16px;
+      }
+      .big-btn.plum { background: var(--plum); }
+      @media (prefers-color-scheme: dark) { .big-btn.plum { color: #2b1020; } }
+      .big-btn:active { filter: brightness(0.92); }
+      .flabel { display: block; margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--plum-deep); }
+      #code-input {
+        width: 100%;
+        height: 68px;
+        margin-bottom: 12px;
+        padding: 0 14px;
+        font-size: 27px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        text-align: center;
+        text-transform: uppercase;
+        color: var(--ink);
+        background: var(--bg);
+        border: 3px solid var(--plum);
+        border-radius: 16px;
+        outline: none;
+      }
+      #code-input::placeholder { color: var(--muted); letter-spacing: 1px; }
+      #entry-error { margin: 12px 0 0; font-size: 18px; font-weight: 800; color: var(--danger); }
+      .entry-note {
+        margin: 4px 2px 0;
+        font-size: 16.5px;
+        line-height: 1.5;
+        font-weight: 600;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      /* ---------- topo fixo ---------- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--header-bg);
+        border-bottom: 2px solid var(--line);
+        box-shadow: var(--shadow);
+        padding: 10px 12px 10px;
+      }
+      .title-row { display: flex; align-items: center; gap: 10px; }
+      header h1 {
+        margin: 0;
+        flex: 1;
+        font-size: clamp(19px, 5.4vw, 28px);
+        line-height: 1.15;
+        letter-spacing: 0.2px;
+        color: var(--plum-deep);
+      }
+      #btn-report {
+        flex: none;
+        min-height: 52px;
+        padding: 8px 16px;
+        font-size: 18px;
+        font-weight: 800;
+        color: #fff;
+        background: var(--plum);
+        border: none;
+        border-radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) { #btn-report { color: #2b1020; } }
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 8px;
+        padding: 9px 12px;
+        background: var(--green-soft);
+        border-radius: 12px;
+      }
+      .dot { flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--gold); }
+      .dot.on { background: var(--green); }
+      .dot.off { background: var(--danger); }
+      #status-text { flex: 1; font-size: 17.5px; font-weight: 800; line-height: 1.3; }
+      #btn-invite {
+        flex: none;
+        min-height: 46px;
+        padding: 6px 14px;
+        font-size: 16.5px;
+        font-weight: 900;
+        color: #fff;
+        background: var(--green);
+        border: none;
+        border-radius: 12px;
+      }
+      .counter-row {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin-top: 8px;
+      }
+      #counter {
+        font-size: clamp(28px, 8vw, 40px);
+        font-weight: 900;
+        line-height: 1;
+        color: var(--green-deep);
+      }
+      @media (prefers-color-scheme: dark) { #counter { color: #4ade80; } }
+      #missing {
+        font-size: clamp(19px, 5.6vw, 26px);
+        font-weight: 800;
+        color: var(--muted);
+      }
+      .progress {
+        height: 12px;
+        margin-top: 8px;
+        border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      #progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: var(--green);
+        transition: width 0.35s ease;
+      }
+      .search-row { display: flex; gap: 10px; margin-top: 10px; }
+      #search {
+        flex: 1;
+        min-width: 0;
+        height: 62px;
+        padding: 0 16px;
+        font-size: 23px;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--surface);
+        border: 3px solid var(--plum);
+        border-radius: 16px;
+        outline: none;
+      }
+      #search::placeholder { color: var(--muted); font-weight: 500; }
+      #btn-ok {
+        flex: none;
+        width: 104px;
+        height: 62px;
+        font-size: 26px;
+        font-weight: 900;
+        color: #fff;
+        background: var(--green);
+        border: none;
+        border-radius: 16px;
+      }
+      #btn-ok:active { background: var(--green-deep); }
+      #btn-ok:disabled { opacity: 0.45; }
+      .filters { display: flex; gap: 8px; margin-top: 10px; }
+      .filters button {
+        flex: 1;
+        min-height: 54px;
+        padding: 6px 4px;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--plum-deep);
+        background: var(--surface);
+        border: 2.5px solid var(--plum);
+        border-radius: 14px;
+      }
+      .filters button[aria-pressed="true"] { color: #fff; background: var(--plum); }
+      @media (prefers-color-scheme: dark) {
+        .filters button[aria-pressed="true"] { color: #2b1020; }
+      }
+
+      /* ---------- grade ---------- */
+      main { padding: 14px 12px 40px; }
+      .hint {
+        margin: 0 2px 12px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      #sync-banner {
+        margin: 0 0 12px;
+        padding: 14px 16px;
+        font-size: 19px;
+        font-weight: 800;
+        text-align: center;
+        color: var(--plum-deep);
+        background: var(--green-soft);
+        border: 2.5px solid var(--gold);
+        border-radius: 16px;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      @media (min-width: 700px) { #grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (min-width: 1000px) { #grid { grid-template-columns: repeat(4, 1fr); } }
+      .card {
+        min-height: 104px;
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        text-align: center;
+        background: var(--surface);
+        color: var(--ink);
+        border: 2.5px solid var(--line);
+        border-radius: 18px;
+      }
+      .card:disabled { opacity: 0.55; }
+      .card .name {
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.18;
+        overflow-wrap: anywhere;
+      }
+      .card .status {
+        font-size: 16.5px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .card.present {
+        background: var(--green);
+        border-color: var(--green-deep);
+        color: #fff;
+      }
+      .card.present .status { color: #d9f5e5; font-size: 18px; }
+      .card .check { font-size: 26px; line-height: 1; }
+      .card .tag {
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .card.present .tag { color: #ffe9a8; }
+      .card.next {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px var(--gold);
+      }
+      .empty {
+        grid-column: 1 / -1;
+        padding: 34px 18px;
+        text-align: center;
+        background: var(--surface);
+        border: 2.5px dashed var(--line);
+        border-radius: 18px;
+      }
+      .empty p { margin: 0 0 16px; font-size: 22px; font-weight: 700; }
+      .empty button {
+        min-height: 60px;
+        padding: 10px 22px;
+        font-size: 20px;
+        font-weight: 800;
+        color: #fff;
+        background: var(--green);
+        border: none;
+        border-radius: 14px;
+      }
+
+      /* ---------- painéis ---------- */
+      .tools { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      @media (min-width: 700px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .panel {
+        min-width: 0;
+        background: var(--surface);
+        border: 2.5px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+      }
+      .panel.wide { grid-column: 1 / -1; }
+      .panel h2 { margin: 0 0 6px; font-size: 22px; color: var(--plum-deep); }
+      .panel p { margin: 0 0 12px; font-size: 17px; line-height: 1.4; color: var(--muted); font-weight: 600; }
+      .panel .row { display: flex; gap: 10px; }
+      .panel input[type="text"] {
+        flex: 1;
+        min-width: 0;
+        height: 58px;
+        padding: 0 14px;
+        font-size: 21px;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--bg);
+        border: 2.5px solid var(--line);
+        border-radius: 14px;
+        outline: none;
+      }
+      .panel textarea {
+        width: 100%;
+        min-height: 130px;
+        padding: 12px 14px;
+        font-size: 18px;
+        line-height: 1.45;
+        color: var(--ink);
+        background: var(--bg);
+        border: 2.5px solid var(--line);
+        border-radius: 14px;
+        outline: none;
+        resize: vertical;
+      }
+      .panel .action {
+        min-height: 58px;
+        padding: 10px 20px;
+        font-size: 20px;
+        font-weight: 800;
+        color: #fff;
+        background: var(--green);
+        border: none;
+        border-radius: 14px;
+      }
+      .panel .action.full { width: 100%; margin-top: 10px; background: var(--plum); }
+      @media (prefers-color-scheme: dark) { .panel .action.full { color: #2b1020; } }
+      .panel .action.ghost {
+        width: 100%;
+        margin-top: 10px;
+        color: var(--danger);
+        background: var(--bg);
+        border: 2.5px solid var(--line);
+      }
+      .room-code {
+        margin: 4px 0 12px;
+        font-size: clamp(30px, 9vw, 44px);
+        font-weight: 900;
+        letter-spacing: 3px;
+        text-align: center;
+        color: var(--plum-deep);
+      }
+      #peer-chips, #peer-chips-dialog { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+      .chip {
+        padding: 7px 13px;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--green-deep);
+        background: var(--green-soft);
+        border-radius: 999px;
+      }
+      @media (prefers-color-scheme: dark) { .chip { color: #4ade80; } }
+
+      /* ---------- modal + toast ---------- */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(20, 5, 15, 0.62);
+      }
+      .overlay.open { display: flex; }
+      .dialog {
+        width: 100%;
+        max-width: 560px;
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 22px;
+        padding: 22px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .dialog h2 { margin: 0 0 10px; font-size: 26px; line-height: 1.25; }
+      .dialog p { margin: 0 0 18px; font-size: 20px; line-height: 1.4; font-weight: 600; }
+      .dialog .big-name { color: var(--plum-deep); font-weight: 900; }
+      .dialog .buttons { display: flex; gap: 10px; }
+      .dialog .buttons button {
+        flex: 1;
+        min-height: 64px;
+        padding: 10px 8px;
+        font-size: 21px;
+        font-weight: 900;
+        border-radius: 16px;
+        border: none;
+      }
+      .btn-yes { background: var(--green); color: #fff; }
+      .btn-no { background: var(--bg); color: var(--ink); border: 2.5px solid var(--line) !important; }
+      .btn-danger { background: var(--danger); color: #fff; }
+      #invite-text { min-height: 230px; }
+      #report-text, #invite-text-dialog {
+        width: 100%;
+        height: 46dvh;
+        min-height: 260px;
+        padding: 14px;
+        font-size: 17.5px;
+        line-height: 1.5;
+        color: var(--ink);
+        background: var(--bg);
+        border: 2.5px solid var(--line);
+        border-radius: 14px;
+        resize: vertical;
+      }
+      /* convite mais curto: o botão Copiar convite fica visível sem rolar */
+      #invite-text-dialog { height: 32dvh; min-height: 190px; }
+      .dialog .buttons.stack { flex-direction: column; margin-top: 12px; }
+      .btn-plum { background: var(--plum); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-plum { color: #2b1020; } }
+
+      #toast {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 60;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 16px 18px;
+        font-size: 21px;
+        font-weight: 800;
+        text-align: center;
+        color: #fff;
+        background: var(--green-deep);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      #toast.show { opacity: 1; transform: translateY(0); }
+      #toast.alert { background: var(--plum-deep); }
+      @media (prefers-color-scheme: dark) { #toast.alert { background: var(--plum); color: #2b1020; } }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        #progress-fill, #toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ================= entrada ================= -->
+    <section id="entry">
+      <div class="wrap">
+        <h1>15 ANOS ISABELA<br />28-12-2026</h1>
+        <p class="sub">Lista de presença <strong>compartilhada</strong> da recepção:<br />
+          todo mundo na mesma sala marca e vê junto, em tempo real.</p>
+
+        <div class="entry-card">
+          <h2>Recebi um convite</h2>
+          <p>Digite o <strong>código da sala</strong> que a coordenação te passou
+             e entre direto na lista de hoje — sem login, sem conta.</p>
+          <label class="flabel" for="code-input">Código da sala</label>
+          <input id="code-input" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" enterkeyhint="go"
+                 aria-label="Código da sala" />
+          <button class="big-btn" id="btn-join" type="button">Entrar na sala</button>
+          <p id="entry-error" class="hidden" role="alert"></p>
+        </div>
+
+        <div class="entry-card">
+          <h2>Sou a base — criar a sala</h2>
+          <ol>
+            <li>Toque em <strong>Criar sala nova</strong>.</li>
+            <li>Toque em <strong>Copiar convite</strong> e mande para a equipe: o <strong>link direto e o código da sala</strong> vão juntos, numa mensagem só.</li>
+            <li>A equipe abre o link e entra direto na sala; as marcações aparecem para todo mundo na hora.</li>
+          </ol>
+          <button class="big-btn plum" id="btn-create" type="button">Criar sala nova</button>
+        </div>
+
+        <p class="entry-note"><strong>Quem tem o código entra na sala</strong> e vê as marcações.
+          As marcações viajam criptografadas com esse código — só quem tem o código consegue ler.
+          Compartilhe só com a equipe da noite.</p>
+      </div>
+    </section>
+
+    <!-- ================= lista ================= -->
+    <div id="app" class="hidden">
+      <header>
+        <div class="wrap">
+          <div class="title-row">
+            <h1>15 ANOS ISABELA - 28-12-2026</h1>
+            <button id="btn-report" type="button">Relatório</button>
+          </div>
+          <div class="status-row" role="status">
+            <span class="dot off" id="status-dot"></span>
+            <span id="status-text">Sem sala</span>
+            <button id="btn-invite" type="button">Convite</button>
+          </div>
+          <div class="counter-row">
+            <span id="counter">0 de 87 presentes</span>
+            <span id="missing">Faltam 87</span>
+          </div>
+          <div class="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+          <div class="search-row">
+            <input id="search" type="text" placeholder="Buscar nome…" autocomplete="off"
+                   autocapitalize="words" enterkeyhint="done" aria-label="Buscar nome do convidado" />
+            <button id="btn-ok" type="button" aria-label="Marcar presença do nome buscado">OK ✓</button>
+          </div>
+          <div class="filters" role="group" aria-label="Filtrar convidados">
+            <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-filter="presentes" aria-pressed="false">Presentes</button>
+            <button type="button" data-filter="faltam" aria-pressed="false">Faltam</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="wrap">
+        <p id="sync-banner" class="hidden">Entrando na sala… aguardando sincronizar com a equipe.</p>
+        <p class="hint">Toque no nome quando a pessoa chegar. Ou busque acima e toque em <strong>OK ✓</strong>.
+          A marcação aparece em todos os aparelhos da sala.</p>
+        <div id="grid" aria-live="polite"></div>
+
+        <section class="tools">
+          <div class="panel wide" id="invite-panel">
+            <h2>Convite da equipe — uma mensagem só</h2>
+            <p>Toque em <strong>Copiar convite</strong> e cole no WhatsApp da equipe:
+               o <strong>link direto e o código da sala</strong> vão juntos no texto abaixo.
+               Quem abrir o link entra direto na sala, sem login.</p>
+            <div class="room-code" id="room-code-big">—</div>
+            <div id="peer-chips"></div>
+            <textarea id="invite-text" readonly aria-label="Texto do convite da equipe"></textarea>
+            <button class="action full" id="btn-copy-invite" type="button">Copiar convite</button>
+            <button class="action ghost" id="btn-leave" type="button">Sair desta sala</button>
+          </div>
+
+          <div class="panel">
+            <h2>Chegou e não está na lista?</h2>
+            <p>Escreva o nome e toque em Acrescentar. A pessoa entra já como presente,
+               em todos os aparelhos, sem apagar nenhuma marcação.</p>
+            <div class="row">
+              <input id="walkin-name" type="text" placeholder="Nome de quem chegou" autocomplete="off"
+                     autocapitalize="words" enterkeyhint="done" aria-label="Nome de quem chegou e não está na lista" />
+              <button id="btn-walkin" class="action" type="button">Acrescentar</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Importar lista colada</h2>
+            <p>Reserva: cole uma lista com <strong>um nome por linha</strong>. Quem já está na lista
+               <strong>mantém a marcação</strong> — nada é apagado. Só os nomes novos entram, desmarcados,
+               em todos os aparelhos.</p>
+            <textarea id="import-text" placeholder="Um nome por linha…" aria-label="Colar lista de nomes, um por linha"></textarea>
+            <button id="btn-import" class="action full" type="button">Importar sem apagar marcações</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- confirmação simples -->
+    <div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="dialog">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-body"></p>
+        <div class="buttons">
+          <button type="button" class="btn-no" id="confirm-no">Não</button>
+          <button type="button" class="btn-yes" id="confirm-yes">Sim</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- relatório -->
+    <div class="overlay" id="report-overlay" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <div class="dialog">
+        <h2 id="report-title">Relatório de presença</h2>
+        <p>Confira e baixe ou copie o texto completo abaixo.</p>
+        <textarea id="report-text" readonly aria-label="Texto do relatório de presença"></textarea>
+        <div class="buttons stack">
+          <button type="button" class="btn-yes" id="btn-download">⬇ Baixar relatório (.txt)</button>
+          <button type="button" class="btn-plum" id="btn-copy">Copiar texto</button>
+          <button type="button" class="btn-no" id="btn-close-report">Voltar para a lista</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- convite da equipe -->
+    <div class="overlay" id="invite-overlay" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+      <div class="dialog">
+        <h2 id="invite-title">Convite da equipe</h2>
+        <p>Copie e cole no WhatsApp da equipe: <strong>link direto e código da sala</strong>
+           vão juntos, numa mensagem só.</p>
+        <div class="room-code" id="room-code-dialog">—</div>
+        <div id="peer-chips-dialog"></div>
+        <textarea id="invite-text-dialog" readonly aria-label="Texto do convite da equipe"></textarea>
+        <div class="buttons stack">
+          <button type="button" class="btn-yes" id="btn-copy-invite-dialog">Copiar convite</button>
+          <button type="button" class="btn-no" id="btn-close-invite">Voltar para a lista</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="assertive"></div>
+
+    <script>
+      "use strict";
+
+      /* ===== 87 convidados pré-carregados (lista de 28-12-2026) =====
+         Os mesmos ids em todos os aparelhos: quem entra na sala já vê a
+         lista completa e a sincronização só carrega as marcações. */
+      var INITIAL_NAMES = [
+        "Abel", "Alex", "Aline", "Amanda", "Ana Beatriz", "Ana Gonçalves",
+        "Andressa", "Anna Clara", "Anna Comargo", "Arthur", "Arthur",
+        "Arthur Ferrari", "Ayla", "Benjamim (4 anos)", "Cemirlene",
+        "Claudineia", "Davi", "Dayana", "Devania", "Douglas", "Elisa Felber",
+        "Eloah (2 anos)", "Emanuelly Soares", "Erik", "Ester",
+        "Esther (5 anos)", "Evely", "Fagner", "Flávia", "Frankily",
+        "Gabriella Eduarda", "Gabriella Venades", "Gabriely Pereira",
+        "Geovanna", "Guilherme", "Henrique", "Iara", "Isaac (8 anos)",
+        "Isadora", "Jamerson", "Jamil", "Janayna", "Joaquim (3 meses)",
+        "Joely", "Josué (9 anos)", "Jozimar", "Júnior", "Kelly", "Keren",
+        "Kezia", "Lazaro", "Liah (3 anos)", "Lucas", "Lucas", "Luciana",
+        "Marco", "Marcos", "Maria Clara", "Maria Eduarda", "Maria Eloisa",
+        "Maria Lúcia", "Mariah (1 ano)", "Mariana", "Maycon", "Melissa",
+        "Mirella", "Nathan", "Paulo", "Rebeca", "Regis", "Rogério",
+        "Roque Duarte", "Rosangela", "Rosely", "Sabrina", "Sara",
+        "Sara Wolf", "Solange", "Sophia", "Tia Ângela", "Tia Marlina",
+        "Tio Wilson", "Valentina", "Vitória", "Wagner", "Ygor Rafael", "Zilma"
+      ];
+
+      function seedGuests() {
+        return INITIAL_NAMES.map(function (name, i) {
+          return { id: "g" + (i + 1), name: name, present: false, time: null, added: false };
+        });
+      }
+
+      var guests = seedGuests();
+      var stateVersion = 1;
+      var filter = "todos";
+      var query = "";
+
+      var $ = function (id) { return document.getElementById(id); };
+      var gridEl = $("grid"), counterEl = $("counter"), missingEl = $("missing");
+      var fillEl = $("progress-fill"), searchEl = $("search");
+      var toastEl = $("toast"), toastTimer = null;
+
+      function normalize(s) {
+        return String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, " ");
+      }
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function nowTime() {
+        var d = new Date();
+        return String(d.getHours()).padStart(2, "0") + ":" +
+               String(d.getMinutes()).padStart(2, "0");
+      }
+      function uid(p) {
+        var a = new Uint8Array(6);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+        else for (var i = 0; i < 6; i++) a[i] = Math.floor(Math.random() * 256);
+        var s = "";
+        for (var j = 0; j < 6; j++) s += ("0" + a[j].toString(16)).slice(-2);
+        return p + s;
+      }
+      function toast(msg, alert) {
+        toastEl.textContent = msg;
+        toastEl.className = "show" + (alert ? " alert" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.className = ""; }, 3400);
+      }
+      function findGuest(id) {
+        for (var i = 0; i < guests.length; i++) if (guests[i].id === id) return guests[i];
+        return null;
+      }
+      function sortGuests() {
+        guests.sort(function (a, b) {
+          var na = normalize(a.name), nb = normalize(b.name);
+          if (na < nb) return -1;
+          if (na > nb) return 1;
+          return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+        });
+      }
+
+      /* ================= sala / sincronização =================
+         Mesmo mecanismo do Cerimonial Re9 equipe: o código da sala é
+         também a chave — o canal público (ntfy) só carrega texto
+         criptografado (AES-GCM) num tópico derivado por hash. Sem o
+         código, ninguém lê nomes nem marcações, e ninguém precisa de
+         login na conta de quem criou a sala. */
+      var me = uid("d");
+      var roomCode = "", topic = "", roomKey = null;
+      var isHost = false, authority = false, synced = false;
+      var role = "Recepção";
+      var es = null, connected = false, connectCount = 0;
+      var peers = {};              /* id -> {role, last} */
+      var seenMsgs = {};           /* dedupe */
+      var chunks = {};             /* chunkId -> {parts:[], n, got} */
+      var publishChain = Promise.resolve(), inboundChain = Promise.resolve();
+      var lastStateRequest = 0, joinTimer = null, heartbeatTimer = null;
+
+      function formatCode(c) { return c.replace(/(.{4})(?=.)/g, "$1-"); }
+      function cleanCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+      function genCode() {
+        var alpha = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "", a = new Uint8Array(12);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+        else for (var i = 0; i < 12; i++) a[i] = Math.floor(Math.random() * 256);
+        for (var j = 0; j < 12; j++) out += alpha[a[j] % alpha.length];
+        return out;
+      }
+
+      function b64url(buf) {
+        var bytes = new Uint8Array(buf), s = "";
+        for (var i = 0; i < bytes.length; i += 8192)
+          s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function unb64url(s) {
+        s = s.replace(/-/g, "+").replace(/_/g, "/");
+        while (s.length % 4) s += "=";
+        var bin = atob(s), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+      function deriveRoom(code) {
+        if (!window.crypto || !crypto.subtle)
+          return Promise.reject(new Error("sem criptografia neste aparelho"));
+        var enc = new TextEncoder();
+        return Promise.all([
+          crypto.subtle.digest("SHA-256", enc.encode("isa15-topic-" + code)),
+          crypto.subtle.digest("SHA-256", enc.encode("isa15-salt-" + code)),
+          crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"])
+        ]).then(function (r) {
+          var hex = "";
+          new Uint8Array(r[0]).forEach(function (b) { hex += ("0" + b.toString(16)).slice(-2); });
+          topic = "isa15-" + hex.slice(0, 28);
+          return crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: r[1], iterations: 60000, hash: "SHA-256" },
+            r[2], { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+        }).then(function (key) { roomKey = key; });
+      }
+      function encryptBody(plain) {
+        var iv = new Uint8Array(12);
+        crypto.getRandomValues(iv);
+        return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, roomKey,
+          new TextEncoder().encode(plain)).then(function (ct) {
+            return JSON.stringify({ e: 1, iv: b64url(iv), d: b64url(ct) });
+          });
+      }
+      function decryptBody(text) {
+        var env;
+        try { env = JSON.parse(text); } catch (e) { return Promise.resolve(null); }
+        if (!env || env.e !== 1 || !roomKey) return Promise.resolve(null);
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64url(env.iv) },
+          roomKey, unb64url(env.d)).then(function (pt) {
+            return new TextDecoder().decode(pt);
+          }).catch(function () { return null; });
+      }
+
+      function publish(msg) {
+        if (!topic || !roomKey) return;
+        msg.from = me;
+        msg.mid = uid("m");
+        var body = JSON.stringify(msg), roomTopic = topic;
+        publishChain = publishChain.then(function () {
+          return encryptBody(body);
+        }).then(function (sealed) {
+          var parts = [];
+          if (sealed.length <= 2400) parts = [sealed];
+          else {
+            var cid = uid("k"), n = Math.ceil(sealed.length / 2000);
+            for (var i = 0; i < n; i++)
+              parts.push(JSON.stringify({ c: cid, i: i, n: n,
+                d: sealed.slice(i * 2000, (i + 1) * 2000) }));
+          }
+          var chain = Promise.resolve();
+          parts.forEach(function (part) {
+            chain = chain.then(function () { return postPart(part, 0, roomTopic); });
+          });
+          return chain;
+        }).catch(function () {
+          toast("Não consegui criptografar a marcação — ela ficou só neste aparelho.", true);
+        });
+      }
+      function postPart(part, attempt, roomTopic) {
+        return fetch("https://ntfy.sh/" + roomTopic, {
+          method: "POST", headers: { "Content-Type": "text/plain" }, body: part
+        }).then(function (res) {
+          if (!res.ok) throw new Error("http " + res.status);
+        }).catch(function () {
+          if (attempt < 2) return new Promise(function (r) { setTimeout(r, 1500); })
+            .then(function () { return postPart(part, attempt + 1, roomTopic); });
+          toast("Sem conexão agora — a marcação ficou neste aparelho e tenta de novo ao reconectar.", true);
+        }).then(function () {
+          return new Promise(function (r) { setTimeout(r, 160); });
+        });
+      }
+
+      function bump() { stateVersion++; return stateVersion; }
+      function publishState(to) {
+        publish({ type: "state", to: to || "", v: stateVersion, guests: guests });
+      }
+      function requestState(force) {
+        var now = Date.now();
+        if (!force && now - lastStateRequest < 12000) return;
+        lastStateRequest = now;
+        publish({ type: "request-state" });
+      }
+      function heartbeat() {
+        publish({ type: "heartbeat", role: role, v: stateVersion, authority: authority });
+      }
+
+      function connect() {
+        if (es) { try { es.close(); } catch (e) {} }
+        var since = Math.floor(Date.now() / 1000) - 20;
+        es = new EventSource("https://ntfy.sh/" + topic + "/sse?since=" + since);
+        es.onopen = function () {
+          connected = true; connectCount++;
+          renderStatus();
+          publish({ type: "hello", role: role, v: stateVersion });
+          heartbeat();
+          if (!authority) requestState(true);
+          else if (connectCount > 1) requestState(false);
+        };
+        es.onerror = function () { connected = false; renderStatus(); };
+        es.onmessage = function (ev) {
+          var envelope;
+          try { envelope = JSON.parse(ev.data); } catch (e) { return; }
+          if (!envelope || envelope.event !== "message" || !envelope.message) return;
+          var wire = envelope.message;
+          inboundChain = inboundChain.then(function () { return handleWire(wire); });
+        };
+      }
+
+      function handleWire(wire) {
+        var parsed;
+        try { parsed = JSON.parse(wire); } catch (e) { return Promise.resolve(); }
+        if (parsed && parsed.c) {
+          var c = chunks[parsed.c] || (chunks[parsed.c] = { parts: [], n: parsed.n, got: 0 });
+          if (c.parts[parsed.i] === undefined) { c.parts[parsed.i] = parsed.d; c.got++; }
+          if (c.got < c.n) return Promise.resolve();
+          delete chunks[parsed.c];
+          wire = c.parts.join("");
+        }
+        return decryptBody(wire).then(function (plain) {
+          if (!plain) return; /* sem o código da sala, não lê — ignora */
+          var msg;
+          try { msg = JSON.parse(plain); } catch (e) { return; }
+          if (!msg || msg.from === me) return;
+          if (msg.mid) {
+            if (seenMsgs[msg.mid]) return;
+            seenMsgs[msg.mid] = 1;
+          }
+          handleMessage(msg);
+        });
+      }
+
+      function notePeer(msg) {
+        if (msg.from) peers[msg.from] = { role: msg.role || "Equipe", last: Date.now() };
+        renderStatus(); renderPeers();
+      }
+
+      /* Ao adotar o estado de outro aparelho, nunca perde marcação feita
+         aqui: presente é união dos dois lados e nome acrescentado fica. */
+      function adoptState(incoming, version) {
+        var localById = {};
+        guests.forEach(function (g) { localById[g.id] = g; });
+        var merged = [], seen = {}, localExtra = false;
+        (incoming || []).forEach(function (g) {
+          if (!g || !g.id || seen[g.id]) return;
+          seen[g.id] = 1;
+          var local = localById[g.id];
+          if (local && local.present && !g.present) {
+            g.present = true; g.time = local.time; localExtra = true;
+          }
+          merged.push({ id: g.id, name: g.name, present: !!g.present,
+                        time: g.time || null, added: !!g.added });
+        });
+        guests.forEach(function (g) {
+          if (!seen[g.id]) { merged.push(g); localExtra = true; }
+        });
+        guests = merged;
+        sortGuests();
+        stateVersion = Math.max(stateVersion, version || 0);
+        synced = true; authority = true;
+        if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+        render(); renderStatus();
+        if (localExtra) { bump(); publishState(""); }
+      }
+
+      function handleMessage(msg) {
+        if (!msg || msg.from === me) return;
+        switch (msg.type) {
+          case "hello":
+            notePeer(msg);
+            heartbeat(); /* apresenta-se para quem acabou de entrar */
+            break;
+          case "heartbeat":
+            notePeer(msg);
+            if (synced && msg.v > stateVersion) requestState(false);
+            break;
+          case "request-state":
+            if (authority) publishState(msg.from);
+            break;
+          case "state":
+            if (msg.to && msg.to !== me && synced) return;
+            if (!synced || msg.v > stateVersion) {
+              var wasSynced = synced;
+              adoptState(msg.guests, msg.v);
+              if (!wasSynced) toast("Conectado à sala — marcações sincronizadas ✓");
+            }
+            break;
+          case "presence": {
+            var g = findGuest(msg.guestId);
+            if (g) { g.present = !!msg.present; g.time = msg.time || null; }
+            else requestState(false);
+            stateVersion = Math.max(stateVersion, msg.v || 0);
+            render();
+            break;
+          }
+          case "add-guests":
+            (msg.guests || []).forEach(function (ng) {
+              if (ng && ng.id && !findGuest(ng.id)) guests.push(ng);
+            });
+            sortGuests();
+            stateVersion = Math.max(stateVersion, msg.v || 0);
+            render();
+            if (msg.note) toast(msg.note);
+            break;
+        }
+      }
+
+      function joinRoom(code, host) {
+        roomCode = code; isHost = host;
+        role = host ? "Base (coordenação)" : "Recepção";
+        topic = ""; roomKey = null;
+        authority = host; synced = host;
+        guests = seedGuests(); stateVersion = 1;
+        peers = {}; seenMsgs = {}; chunks = {}; connectCount = 0; connected = false;
+        $("entry").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        $("room-code-big").textContent = formatCode(code);
+        $("room-code-dialog").textContent = formatCode(code);
+        try { history.replaceState(null, "", "#sala=" + formatCode(code)); } catch (e) {}
+        refreshInvite();
+        render(); renderStatus(); renderPeers();
+        deriveRoom(code).then(function () {
+          if (roomCode === code) connect();
+        }).catch(function () {
+          toast("Este aparelho não abriu a criptografia da sala. Tente outro navegador atualizado.", true);
+          leaveRoom();
+        });
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(function () {
+          heartbeat();
+          var cutoff = Date.now() - 55000, changed = false;
+          Object.keys(peers).forEach(function (id) {
+            if (peers[id].last < cutoff) { delete peers[id]; changed = true; }
+          });
+          if (changed) { renderStatus(); renderPeers(); }
+        }, 20000);
+        if (!host) {
+          joinTimer = setTimeout(function () {
+            if (!synced) {
+              synced = true; authority = true;
+              toast("Você é o primeiro aparelho desta sala. Confira o código com a coordenação.", true);
+              render(); renderStatus();
+            }
+          }, 4500);
+        }
+        window.scrollTo(0, 0);
+      }
+
+      function leaveRoom() {
+        if (es) { try { es.close(); } catch (e) {} es = null; }
+        if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+        if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+        roomCode = ""; topic = ""; roomKey = null;
+        authority = false; synced = false; connected = false; peers = {};
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+        $("invite-overlay").classList.remove("open");
+        $("app").classList.add("hidden");
+        $("entry").classList.remove("hidden");
+        window.scrollTo(0, 0);
+      }
+
+      function renderStatus() {
+        var dot = $("status-dot"), txt = $("status-text");
+        var n = Object.keys(peers).length + 1;
+        if (!roomCode) { txt.textContent = "Sem sala"; dot.className = "dot off"; return; }
+        if (!connected) {
+          dot.className = "dot off";
+          txt.textContent = "Reconectando à sala " + formatCode(roomCode) + "…";
+        } else if (!synced) {
+          dot.className = "dot";
+          txt.textContent = "Entrando na sala " + formatCode(roomCode) + "…";
+        } else {
+          dot.className = "dot on";
+          txt.textContent = "Conectado à sala " + formatCode(roomCode) + " · " +
+            n + (n === 1 ? " aparelho" : " aparelhos");
+        }
+      }
+      function renderPeers() {
+        var chips = ['<span class="chip">Este aparelho: ' + escapeHtml(role) + "</span>"];
+        Object.keys(peers).forEach(function (id) {
+          chips.push('<span class="chip">' + escapeHtml(peers[id].role) + "</span>");
+        });
+        $("peer-chips").innerHTML = chips.join("");
+        $("peer-chips-dialog").innerHTML = chips.join("");
+      }
+
+      /* ================= grade ================= */
+      function matchesQuery(g) {
+        if (!query) return true;
+        return normalize(g.name).indexOf(query) !== -1;
+      }
+      function nextMatch() {
+        if (!query) return null;
+        var starts = null, contains = null;
+        for (var i = 0; i < guests.length; i++) {
+          var g = guests[i];
+          if (g.present) continue;
+          var n = normalize(g.name);
+          if (n.indexOf(query) === 0 && !starts) starts = g;
+          else if (n.indexOf(query) !== -1 && !contains) contains = g;
+        }
+        return starts || contains;
+      }
+
+      function render() {
+        var presentCount = guests.filter(function (g) { return g.present; }).length;
+        var total = guests.length;
+        counterEl.textContent = presentCount + " de " + total + " presentes";
+        missingEl.textContent = "Faltam " + (total - presentCount);
+        fillEl.style.width = (total ? (presentCount / total) * 100 : 0) + "%";
+        $("sync-banner").classList.toggle("hidden", synced);
+        $("btn-ok").disabled = !synced;
+
+        var next = nextMatch();
+        var visible = guests.filter(function (g) {
+          if (filter === "presentes" && !g.present) return false;
+          if (filter === "faltam" && g.present) return false;
+          return matchesQuery(g);
+        });
+
+        gridEl.innerHTML = "";
+        if (!visible.length) {
+          var empty = document.createElement("div");
+          empty.className = "empty";
+          var p = document.createElement("p");
+          if (query) {
+            p.textContent = "Nenhum nome encontrado para “" + searchEl.value.trim() + "”.";
+            empty.appendChild(p);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "Acrescentar “" + searchEl.value.trim() + "” como presente";
+            btn.disabled = !synced;
+            btn.addEventListener("click", function () {
+              askAdd(searchEl.value.trim(), function () { clearSearch(); });
+            });
+            empty.appendChild(btn);
+          } else if (filter === "presentes") {
+            p.textContent = "Ninguém marcado como presente ainda.";
+            empty.appendChild(p);
+          } else if (filter === "faltam") {
+            p.textContent = "Todo mundo já chegou! 🎉";
+            empty.appendChild(p);
+          } else {
+            p.textContent = "Lista vazia.";
+            empty.appendChild(p);
+          }
+          gridEl.appendChild(empty);
+          return;
+        }
+
+        visible.forEach(function (g) {
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "card" + (g.present ? " present" : "") +
+            (next && next.id === g.id ? " next" : "");
+          card.disabled = !synced;
+          card.setAttribute("aria-pressed", g.present ? "true" : "false");
+          card.setAttribute("aria-label",
+            g.name + (g.present ? ", presente desde " + g.time + ". Toque para desmarcar."
+                                : ". Toque para marcar presença."));
+
+          if (g.present) {
+            var check = document.createElement("span");
+            check.className = "check";
+            check.textContent = "✓";
+            card.appendChild(check);
+          }
+          var name = document.createElement("span");
+          name.className = "name";
+          name.textContent = g.name;
+          card.appendChild(name);
+
+          var status = document.createElement("span");
+          status.className = "status";
+          if (g.present) status.textContent = "Presente · " + g.time;
+          else if (next && next.id === g.id) status.textContent = "OK ✓ marca este";
+          else status.textContent = "Toque ao chegar";
+          card.appendChild(status);
+
+          if (g.added) {
+            var tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = "Acrescentado na hora";
+            card.appendChild(tag);
+          }
+
+          card.addEventListener("click", function () { toggleGuest(g); });
+          gridEl.appendChild(card);
+        });
+      }
+
+      function setPresence(g, present) {
+        g.present = present;
+        g.time = present ? nowTime() : null;
+        render();
+        publish({ type: "presence", guestId: g.id, present: g.present,
+                  time: g.time, v: bump() });
+      }
+      function markPresent(g) {
+        setPresence(g, true);
+        toast("✓ " + g.name + " presente — " + g.time);
+      }
+      function toggleGuest(g) {
+        if (!synced) return;
+        if (!g.present) { markPresent(g); return; }
+        openConfirm(
+          "Desmarcar presença?",
+          "Tirar o ✓ de <span class='big-name'>" + escapeHtml(g.name) +
+            "</span> (marcado às " + g.time + ")? Vale para todos os aparelhos.",
+          "Sim, desmarcar",
+          true,
+          function () {
+            setPresence(g, false);
+            toast(g.name + " desmarcado.", true);
+          }
+        );
+      }
+
+      /* ---------- confirmação simples ---------- */
+      var confirmOverlay = $("confirm-overlay");
+      var confirmYes = $("confirm-yes");
+      var confirmAction = null;
+
+      function openConfirm(title, bodyHtml, yesLabel, danger, action) {
+        $("confirm-title").textContent = title;
+        $("confirm-body").innerHTML = bodyHtml;
+        confirmYes.textContent = yesLabel;
+        confirmYes.className = danger ? "btn-danger" : "btn-yes";
+        confirmAction = action;
+        confirmOverlay.classList.add("open");
+        confirmYes.focus();
+      }
+      function closeConfirm() {
+        confirmOverlay.classList.remove("open");
+        confirmAction = null;
+      }
+      confirmYes.addEventListener("click", function () {
+        var action = confirmAction;
+        closeConfirm();
+        if (action) action();
+      });
+      $("confirm-no").addEventListener("click", closeConfirm);
+      confirmOverlay.addEventListener("click", function (e) {
+        if (e.target === confirmOverlay) closeConfirm();
+      });
+
+      /* ---------- acrescentar quem chegou (walk-in) ---------- */
+      function askAdd(rawName, after) {
+        var name = String(rawName || "").trim().replace(/\s+/g, " ");
+        if (!name) { toast("Escreva o nome primeiro.", true); return; }
+        if (!synced) { toast("Aguardando sincronizar com a sala…", true); return; }
+        openConfirm(
+          "Pode acrescentar?",
+          "Acrescentar <span class='big-name'>" + escapeHtml(name) +
+            "</span> na lista, já como presente, em todos os aparelhos?",
+          "Sim, acrescentar ✓",
+          false,
+          function () {
+            var g = { id: uid("x"), name: name, present: true, time: nowTime(), added: true };
+            guests.push(g);
+            sortGuests();
+            render();
+            publish({ type: "add-guests", guests: [g], v: bump(),
+                      note: "✓ " + name + " acrescentado e presente — " + g.time });
+            toast("✓ " + name + " acrescentado e presente — " + g.time);
+            if (after) after();
+          }
+        );
+      }
+
+      var walkinEl = $("walkin-name");
+      $("btn-walkin").addEventListener("click", function () {
+        askAdd(walkinEl.value, function () { walkinEl.value = ""; });
+      });
+      walkinEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          askAdd(walkinEl.value, function () { walkinEl.value = ""; });
+        }
+      });
+
+      /* ---------- busca + OK ---------- */
+      function clearSearch() {
+        searchEl.value = "";
+        query = "";
+        render();
+        searchEl.focus();
+      }
+      searchEl.addEventListener("input", function () {
+        query = normalize(searchEl.value);
+        render();
+      });
+      searchEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); pressOk(); }
+      });
+      function pressOk() {
+        if (!synced) { toast("Aguardando sincronizar com a sala…", true); return; }
+        var typed = searchEl.value.trim();
+        if (!typed) { toast("Digite um nome para buscar.", true); searchEl.focus(); return; }
+        var g = nextMatch();
+        if (g) {
+          searchEl.value = "";
+          query = "";
+          markPresent(g);
+          searchEl.focus();
+          return;
+        }
+        var already = guests.some(function (x) {
+          return x.present && normalize(x.name).indexOf(query) !== -1;
+        });
+        if (already) { toast("Esse nome já está presente ✓", true); return; }
+        askAdd(typed, function () { clearSearch(); });
+      }
+      $("btn-ok").addEventListener("click", pressOk);
+
+      /* ---------- filtros ---------- */
+      document.querySelectorAll(".filters button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".filters button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          render();
+        });
+      });
+
+      /* ---------- importar lista colada (sem apagar marcações) ---------- */
+      $("btn-import").addEventListener("click", function () {
+        if (!synced) { toast("Aguardando sincronizar com a sala…", true); return; }
+        var text = $("import-text").value;
+        var lines = text.split(/\r?\n/)
+          .map(function (l) { return l.trim().replace(/\s+/g, " "); })
+          .filter(function (l) { return l.length > 0; });
+        if (!lines.length) { toast("Cole a lista primeiro — um nome por linha.", true); return; }
+
+        var existing = {};
+        guests.forEach(function (g) {
+          var n = normalize(g.name);
+          existing[n] = (existing[n] || 0) + 1;
+        });
+
+        var newGuests = [];
+        lines.forEach(function (name) {
+          var n = normalize(name);
+          if (existing[n] > 0) existing[n]--;
+          else newGuests.push({ id: uid("x"), name: name, present: false, time: null, added: false });
+        });
+
+        if (newGuests.length) {
+          newGuests.forEach(function (g) { guests.push(g); });
+          sortGuests();
+          render();
+          publish({ type: "add-guests", guests: newGuests, v: bump(),
+                    note: "Lista importada: " + newGuests.length +
+                          (newGuests.length === 1 ? " nome novo entrou." : " nomes novos entraram.") });
+          toast("Importado: " + newGuests.length + (newGuests.length === 1
+                ? " nome novo entrou desmarcado."
+                : " nomes novos entraram desmarcados.") + " Marcações mantidas ✓");
+        } else {
+          toast("Nenhum nome novo — todos já estavam na lista. Marcações mantidas ✓", true);
+        }
+      });
+
+      /* ---------- convite / sala ---------- */
+      /* O convite é UMA mensagem só: link direto + código da sala.
+         O link é montado na hora, a partir do endereço atual da página
+         (sem o hash), acrescido de #sala=CODIGO — quem abre entra
+         direto na sala. Montado de novo a cada toque em "Convite" e a
+         cada cópia, para nunca sair com endereço velho. */
+      function inviteLink() {
+        var base = String(window.location.href || "").split("#")[0];
+        return base + "#sala=" + formatCode(roomCode);
+      }
+      function buildInviteText() {
+        return "15 ANOS ISABELA — recepção de hoje 🎉\n\n" +
+          "Abra este link para entrar direto na lista da recepção:\n" +
+          inviteLink() + "\n\n" +
+          "Código da sala: " + formatCode(roomCode) + "\n\n" +
+          "Se a página pedir o código, digite " + formatCode(roomCode) +
+          " e toque em “Entrar na sala”.\n\n" +
+          "Aí é só marcar: o que você marcar aparece para todo mundo na hora.";
+      }
+      function refreshInvite() {
+        if (!roomCode) return;
+        var text = buildInviteText();
+        $("room-code-big").textContent = formatCode(roomCode);
+        $("room-code-dialog").textContent = formatCode(roomCode);
+        $("invite-text").value = text;
+        $("invite-text-dialog").value = text;
+      }
+      function copyText(text, el, okMsg) {
+        function fallback() {
+          el.focus();
+          el.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          toast(ok ? okMsg : "Texto selecionado — toque e segure para copiar.", !ok);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+        } else fallback();
+      }
+      $("btn-copy-invite").addEventListener("click", function () {
+        refreshInvite();
+        copyText($("invite-text").value, $("invite-text"),
+                 "Convite copiado ✓ Cole no WhatsApp da equipe — link e código vão juntos.");
+      });
+      $("btn-invite").addEventListener("click", function () {
+        refreshInvite();
+        $("invite-overlay").classList.add("open");
+        $("btn-copy-invite-dialog").focus();
+      });
+      $("btn-close-invite").addEventListener("click", function () {
+        $("invite-overlay").classList.remove("open");
+      });
+      $("invite-overlay").addEventListener("click", function (e) {
+        if (e.target === $("invite-overlay")) $("invite-overlay").classList.remove("open");
+      });
+      $("btn-copy-invite-dialog").addEventListener("click", function () {
+        refreshInvite();
+        copyText($("invite-text-dialog").value, $("invite-text-dialog"),
+                 "Convite copiado ✓ Cole no WhatsApp da equipe — link e código vão juntos.");
+      });
+      $("btn-leave").addEventListener("click", function () {
+        openConfirm(
+          "Sair desta sala?",
+          "Este aparelho volta para a tela inicial. A sala continua para o resto da equipe, " +
+          "e você pode voltar com o código <span class='big-name'>" +
+          escapeHtml(formatCode(roomCode)) + "</span>.",
+          "Sim, sair",
+          true,
+          leaveRoom
+        );
+      });
+
+      /* ---------- relatório ---------- */
+      var reportOverlay = $("report-overlay");
+      var reportText = $("report-text");
+
+      function buildReport() {
+        var present = guests.filter(function (g) { return g.present; });
+        var missing = guests.filter(function (g) { return !g.present; });
+        var lines = [];
+        lines.push("15 ANOS ISABELA - 28-12-2026");
+        lines.push("Relatório de presença — gerado às " + nowTime());
+        if (roomCode) lines.push("Sala: " + formatCode(roomCode));
+        lines.push("");
+        lines.push("Presentes: " + present.length + " de " + guests.length);
+        lines.push("Faltaram: " + missing.length);
+        lines.push("");
+        lines.push("PRESENTES (" + present.length + ")");
+        if (present.length) {
+          present.forEach(function (g) {
+            lines.push("✓ " + g.name + " — " + g.time + (g.added ? " (acrescentado na hora)" : ""));
+          });
+        } else lines.push("(ninguém ainda)");
+        lines.push("");
+        lines.push("FALTANTES (" + missing.length + ")");
+        if (missing.length) {
+          missing.forEach(function (g) { lines.push("• " + g.name); });
+        } else lines.push("(ninguém — todo mundo veio!)");
+        return lines.join("\n");
+      }
+
+      $("btn-report").addEventListener("click", function () {
+        reportText.value = buildReport();
+        reportOverlay.classList.add("open");
+      });
+      $("btn-close-report").addEventListener("click", function () {
+        reportOverlay.classList.remove("open");
+      });
+      reportOverlay.addEventListener("click", function (e) {
+        if (e.target === reportOverlay) reportOverlay.classList.remove("open");
+      });
+      $("btn-download").addEventListener("click", function () {
+        var blob = new Blob([reportText.value], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "presenca-15-anos-isabela-28-12-2026.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        toast("Relatório baixado ✓");
+      });
+      $("btn-copy").addEventListener("click", function () {
+        copyText(reportText.value, reportText, "Relatório copiado ✓");
+      });
+
+      /* ---------- entrada ---------- */
+      $("btn-create").addEventListener("click", function () {
+        joinRoom(genCode(), true);
+        refreshInvite();
+        $("invite-overlay").classList.add("open");
+        $("btn-copy-invite-dialog").focus();
+        toast("Sala criada! Copie o convite e mande para a equipe.");
+      });
+      function tryJoin() {
+        var code = cleanCode($("code-input").value);
+        if (code.length !== 12) {
+          var err = $("entry-error");
+          err.textContent = "Confira o código da sala — são 12 letras/números, ex.: K7P4-9QX2-M3RD.";
+          err.classList.remove("hidden");
+          return;
+        }
+        $("entry-error").classList.add("hidden");
+        joinRoom(code, false);
+      }
+      $("btn-join").addEventListener("click", tryJoin);
+      $("code-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); tryJoin(); }
+      });
+
+      /* protege as marcações de um recarregamento sem querer
+         (ao voltar pelo código, a sala devolve as marcações) */
+      window.addEventListener("beforeunload", function (e) {
+        if (roomCode && guests.some(function (g) { return g.present; })) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      /* convite por link com #sala=CODIGO entra direto na sala */
+      var hashMatch = String(window.location.hash || "").match(/sala=([A-Za-z0-9-]+)/);
+      if (hashMatch) {
+        var hashCode = cleanCode(hashMatch[1]);
+        if (hashCode.length === 12) joinRoom(hashCode, false);
+      } else {
+        /* sala de hoje (28-12-2026), a mesma aberta na tela da coordenação */
+        joinRoom(cleanCode("JR7W-SAFG-8BTX"), false);
+      }
+    </script>
+  </body>
+</html>
