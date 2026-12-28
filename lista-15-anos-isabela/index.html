@@ -768,7 +768,15 @@
       var roomCode = "", topic = "", roomKey = null;
       var isHost = false, authority = false, synced = false;
       var role = "Recepção";
-      var es = null, connected = false, connectCount = 0;
+      var esList = [], connected = false, connectCount = 0, connectGen = 0;
+      /* ntfy.sh bloqueia publicar a partir de paginas de outros sites
+         (HTTP 403; assinar funciona, publicar nao). Servidores
+         comunitarios de ntfy nao tem esse bloqueio: publica e assina
+         nos tres ao mesmo tempo e o dedupe (mid) descarta as copias.
+         O conteudo segue criptografado; servidor nenhum le nomes. */
+      var NTFY_SERVERS = ["https://ntfy.tedomum.fr",
+                          "https://ntfy.mzte.de",
+                          "https://ntfy.hostux.net"];
       var peers = {};              /* id -> {role, last} */
       var seenMsgs = {};           /* dedupe */
       var chunks = {};             /* chunkId -> {parts:[], n, got} */
@@ -859,11 +867,16 @@
         });
       }
       function postPart(part, attempt, roomTopic, quiet) {
-        return fetch("https://ntfy.sh/" + roomTopic, {
-          method: "POST", headers: { "Content-Type": "text/plain" }, body: part
-        }).then(function (res) {
-          if (!res.ok) throw new Error("http " + res.status);
-        }).catch(function () {
+        var tries = NTFY_SERVERS.map(function (base) {
+          return fetch(base + "/" + roomTopic, {
+            method: "POST", headers: { "Content-Type": "text/plain" }, body: part
+          }).then(function (res) {
+            if (!res.ok) throw new Error("http " + res.status);
+            return true;
+          }).catch(function () { return false; });
+        });
+        return Promise.all(tries).then(function (results) {
+          if (results.indexOf(true) >= 0) return;
           if (attempt < 2) return new Promise(function (r) { setTimeout(r, 1500); })
             .then(function () { return postPart(part, attempt + 1, roomTopic, quiet); });
           if (!quiet) toast("Sem conexão agora — a marcação ficou neste aparelho e tenta de novo ao reconectar.", true);
@@ -887,25 +900,37 @@
       }
 
       function connect() {
-        if (es) { try { es.close(); } catch (e) {} }
+        esList.forEach(function (s) { try { s.close(); } catch (e) {} });
+        esList = [];
+        var gen = ++connectGen, announced = false, openNow = {};
         var since = Math.floor(Date.now() / 1000) - 20;
-        es = new EventSource("https://ntfy.sh/" + topic + "/sse?since=" + since);
-        es.onopen = function () {
-          connected = true; connectCount++;
-          renderStatus();
-          publish({ type: "hello", role: role, v: stateVersion }, true);
-          heartbeat();
-          if (!authority) requestState(true);
-          else if (connectCount > 1) requestState(false);
-        };
-        es.onerror = function () { connected = false; renderStatus(); };
-        es.onmessage = function (ev) {
-          var envelope;
-          try { envelope = JSON.parse(ev.data); } catch (e) { return; }
-          if (!envelope || envelope.event !== "message" || !envelope.message) return;
-          var wire = envelope.message;
-          inboundChain = inboundChain.then(function () { return handleWire(wire); });
-        };
+        NTFY_SERVERS.forEach(function (base) {
+          var src = new EventSource(base + "/" + topic + "/sse?since=" + since);
+          esList.push(src);
+          src.onopen = function () {
+            if (gen !== connectGen) return;
+            openNow[base] = true; connected = true;
+            renderStatus();
+            if (announced) return;
+            announced = true; connectCount++;
+            publish({ type: "hello", role: role, v: stateVersion }, true);
+            heartbeat();
+            if (!authority) requestState(true);
+            else if (connectCount > 1) requestState(false);
+          };
+          src.onerror = function () {
+            if (gen !== connectGen) return;
+            delete openNow[base];
+            if (!Object.keys(openNow).length) { connected = false; renderStatus(); }
+          };
+          src.onmessage = function (ev) {
+            var envelope;
+            try { envelope = JSON.parse(ev.data); } catch (e) { return; }
+            if (!envelope || envelope.event !== "message" || !envelope.message) return;
+            var wire = envelope.message;
+            inboundChain = inboundChain.then(function () { return handleWire(wire); });
+          };
+        });
       }
 
       function handleWire(wire) {
@@ -1048,7 +1073,9 @@
       }
 
       function leaveRoom() {
-        if (es) { try { es.close(); } catch (e) {} es = null; }
+        connectGen++;
+        esList.forEach(function (s) { try { s.close(); } catch (e) {} });
+        esList = [];
         if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
         if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
         roomCode = ""; topic = ""; roomKey = null;
