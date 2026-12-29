@@ -774,14 +774,16 @@
          comunitarios de ntfy nao tem esse bloqueio: publica e assina
          nos tres ao mesmo tempo e o dedupe (mid) descarta as copias.
          O conteudo segue criptografado; servidor nenhum le nomes. */
+      /* mzte.de removido em 28/12: servidor pendurado travava a fila
+         de publicacao (Promise.all sem timeout) e a marcacao nunca
+         saia do aparelho, embora a sala mostrasse "conectado". */
       var NTFY_SERVERS = ["https://ntfy.tedomum.fr",
-                          "https://ntfy.mzte.de",
                           "https://ntfy.hostux.net"];
       var peers = {};              /* id -> {role, last} */
       var seenMsgs = {};           /* dedupe */
       var chunks = {};             /* chunkId -> {parts:[], n, got} */
       var publishChain = Promise.resolve(), inboundChain = Promise.resolve();
-      var lastStateRequest = 0, joinTimer = null, heartbeatTimer = null;
+      var lastStateRequest = 0, joinTimer = null, heartbeatTimer = null, pollTimer = null;
 
       function formatCode(c) { return c.replace(/(.{4})(?=.)/g, "$1-"); }
       function cleanCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
@@ -846,9 +848,9 @@
         msg.from = me;
         msg.mid = uid("m");
         var body = JSON.stringify(msg), roomTopic = topic;
-        publishChain = publishChain.then(function () {
-          return encryptBody(body);
-        }).then(function (sealed) {
+        /* Sem fila serial: marcacao nao espera atras de heartbeat/
+           estado. Cada publicacao anda sozinha; dedupe por mid. */
+        encryptBody(body).then(function (sealed) {
           var parts = [];
           if (sealed.length <= 2400) parts = [sealed];
           else {
@@ -867,21 +869,33 @@
         });
       }
       function postPart(part, attempt, roomTopic, quiet) {
-        var tries = NTFY_SERVERS.map(function (base) {
-          return fetch(base + "/" + roomTopic, {
-            method: "POST", headers: { "Content-Type": "text/plain" }, body: part
-          }).then(function (res) {
-            if (!res.ok) throw new Error("http " + res.status);
-            return true;
-          }).catch(function () { return false; });
-        });
-        return Promise.all(tries).then(function (results) {
-          if (results.indexOf(true) >= 0) return;
-          if (attempt < 2) return new Promise(function (r) { setTimeout(r, 1500); })
+        /* Vale o PRIMEIRO servidor que aceitar, com timeout de 6s por
+           tentativa: servidor lento/morto nao trava os outros nem a
+           fila. (Antes: Promise.all sem timeout — um servidor
+           pendurado segurava todas as marcacoes seguintes.) */
+        return new Promise(function (resolve) {
+          var pending = NTFY_SERVERS.length, done = false;
+          function finish(ok) { if (!done) { done = true; resolve(ok); } }
+          NTFY_SERVERS.forEach(function (base) {
+            var ctrl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+            fetch(base + "/" + roomTopic, {
+              method: "POST", headers: { "Content-Type": "text/plain" }, body: part,
+              signal: ctrl ? ctrl.signal : undefined
+            }).then(function (res) {
+              if (timer) clearTimeout(timer);
+              if (res.ok) finish(true);
+              else if (--pending === 0) finish(false);
+            }).catch(function () {
+              if (timer) clearTimeout(timer);
+              if (--pending === 0) finish(false);
+            });
+          });
+        }).then(function (ok) {
+          if (ok) return;
+          if (attempt < 2) return new Promise(function (r) { setTimeout(r, 1200); })
             .then(function () { return postPart(part, attempt + 1, roomTopic, quiet); });
-          if (!quiet) toast("Sem conexão agora — a marcação ficou neste aparelho e tenta de novo ao reconectar.", true);
-        }).then(function () {
-          return new Promise(function (r) { setTimeout(r, 160); });
+          if (!quiet) toast("Sem conexão agora — a marcação ficou neste aparelho. Toque de novo quando o sinal voltar.", true);
         });
       }
 
@@ -931,6 +945,29 @@
             inboundChain = inboundChain.then(function () { return handleWire(wire); });
           };
         });
+        /* Reserva por consulta (polling): se o SSE for bloqueado na
+           rede do aparelho, busca as mensagens recentes a cada 4s.
+           Dedupe por mid descarta o que ja chegou pelo SSE. */
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(function () {
+          if (gen !== connectGen || !topic) return;
+          var sincePoll = Math.floor(Date.now() / 1000) - 180;
+          NTFY_SERVERS.forEach(function (base) {
+            fetch(base + "/" + topic + "/json?poll=1&since=" + sincePoll)
+              .then(function (res) { return res.ok ? res.text() : ""; })
+              .then(function (text) {
+                if (!text || gen !== connectGen) return;
+                text.split("\n").forEach(function (line) {
+                  if (!line.trim()) return;
+                  try {
+                    var env = JSON.parse(line);
+                    if (env && env.event === "message" && env.message)
+                      inboundChain = inboundChain.then(function () { return handleWire(env.message); });
+                  } catch (e) {}
+                });
+              }).catch(function () {});
+          });
+        }, 4000);
       }
 
       function handleWire(wire) {
@@ -1077,6 +1114,7 @@
         esList.forEach(function (s) { try { s.close(); } catch (e) {} });
         esList = [];
         if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
         roomCode = ""; topic = ""; roomKey = null;
         authority = false; synced = false; connected = false; peers = {};
